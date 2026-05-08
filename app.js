@@ -14,6 +14,21 @@ function handleFileUpload(event) {
     if (!file) return;
 
     const reader = new FileReader();
+    const extension = file.name.toLowerCase().split('.').pop();
+
+    if (extension === 'pdf') {
+        reader.onload = async () => {
+            try {
+                const records = await parsePdfStatement(reader.result);
+                processStatement('uploaded.pdf', records);
+            } catch (error) {
+                displayError('Could not parse the PDF statement. Please upload a statement with date, description, and amount information.');
+            }
+        };
+        reader.readAsArrayBuffer(file);
+        return;
+    }
+
     reader.onload = () => processStatement(file.name, reader.result);
     reader.readAsText(file);
 }
@@ -23,16 +38,91 @@ function loadSampleStatement() {
     processStatement('sample.csv', sampleData);
 }
 
+async function parsePdfStatement(arrayBuffer) {
+    const loadingTask = pdfjsLib.getDocument({ data: arrayBuffer });
+    const pdf = await loadingTask.promise;
+    let allText = '';
+
+    for (let pageIndex = 1; pageIndex <= pdf.numPages; pageIndex += 1) {
+        const page = await pdf.getPage(pageIndex);
+        const textContent = await page.getTextContent();
+        allText += extractTextFromPdfContent(textContent) + '\n';
+    }
+
+    const records = parsePdfText(allText);
+    if (!records.length) {
+        throw new Error('No valid records parsed from PDF');
+    }
+
+    return records;
+}
+
+function extractTextFromPdfContent(textContent) {
+    const lines = new Map();
+
+    textContent.items.forEach(item => {
+        const transform = item.transform || [];
+        const y = transform[5] ?? 0;
+        const key = Math.round(y * 10) / 10;
+        const text = item.str || '';
+        const existing = lines.get(key) || [];
+        existing.push(text);
+        lines.set(key, existing);
+    });
+
+    return [...lines.entries()]
+        .sort((a, b) => b[0] - a[0])
+        .map(([, parts]) => parts.join(' ').replace(/\s+/g, ' ').trim())
+        .join('\n');
+}
+
+function parsePdfText(text) {
+    const lines = text.split(/\r?\n/).map(line => line.trim()).filter(Boolean);
+    const records = [];
+    const dateRegex = /(\d{4}[-/]\d{2}[-/]\d{2}|\d{2}[-/]\d{2}[-/]\d{4})/;
+    const amountRegex = /-?\$?\d{1,3}(?:[\d,]*)(?:\.\d{2})?/g;
+
+    lines.forEach(line => {
+        const dateMatch = line.match(dateRegex);
+        if (!dateMatch) return;
+
+        const amountMatches = [...line.matchAll(amountRegex)].map(match => match[0]);
+        if (!amountMatches.length) return;
+
+        const rawAmount = amountMatches[amountMatches.length - 1];
+        const amount = parseFloat(rawAmount.replace(/[$,]/g, ''));
+        if (Number.isNaN(amount)) return;
+
+        const description = line
+            .replace(dateRegex, '')
+            .replace(rawAmount, '')
+            .replace(/[-–—]/g, ' ')
+            .replace(/\s+/g, ' ')
+            .trim();
+
+        records.push({
+            Date: dateMatch[0],
+            Description: description || 'Statement item',
+            Amount: amount,
+            Category: ''
+        });
+    });
+
+    return records;
+}
+
 function processStatement(filename, text) {
     let records = [];
     try {
-        if (filename.toLowerCase().endsWith('.json')) {
+        if (Array.isArray(text)) {
+            records = text;
+        } else if (filename.toLowerCase().endsWith('.json')) {
             records = JSON.parse(text);
         } else {
             records = parseCSV(text);
         }
     } catch (error) {
-        displayError('Could not parse the statement. Please upload valid CSV or JSON.');
+        displayError('Could not parse the statement. Please upload valid CSV, JSON, or PDF.');
         return;
     }
 

@@ -5,7 +5,7 @@ A simple browser-based budget calculator for uploading monthly statements and ge
 ## How to use
 
 1. Open `index.html` in your browser.
-2. Upload a CSV or JSON statement.
+2. Upload a CSV, JSON, or PDF statement.
    - Required fields: `Date`, `Description`, `Amount`
    - Optional field: `Category`
 3. View the spending summary, category chart, and high expenditure insights.

@@ -7,6 +7,7 @@
     <title>Budget Calculator</title>
     <link rel="stylesheet" href="styles.css" />
     <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.107/pdf.min.js"></script>
 </head>
 
 <body>
@@ -18,9 +19,9 @@
 
         <section class="upload-card">
             <h2>Upload Monthly Statement</h2>
-            <input type="file" id="fileInput" accept=".csv,.json" />
-            <p class="hint">Supported formats: CSV or JSON. Required columns: <strong>Date, Description,
-                    Amount</strong>. Optional column: <strong>Category</strong>.</p>
+            <input type="file" id="fileInput" accept=".csv,.json,.pdf" />
+            <p class="hint">Supported formats: CSV, JSON, or PDF. Required values: <strong>Date, Description,
+                    Amount</strong>. Optional: <strong>Category</strong>. PDF uploads are parsed automatically.</p>
             <button id="sampleButton" type="button">Load Sample Statement</button>
         </section>
 
