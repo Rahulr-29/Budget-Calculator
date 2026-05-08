@@ -1,0 +1,47 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Budget Calculator</title>
+    <link rel="stylesheet" href="styles.css" />
+    <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
+</head>
+
+<body>
+    <div class="container">
+        <header>
+            <h1>Budget Calculator</h1>
+            <p>Upload your monthly statement and get a breakdown of spending, charts, and insight highlights.</p>
+        </header>
+
+        <section class="upload-card">
+            <h2>Upload Monthly Statement</h2>
+            <input type="file" id="fileInput" accept=".csv,.json" />
+            <p class="hint">Supported formats: CSV or JSON. Required columns: <strong>Date, Description,
+                    Amount</strong>. Optional column: <strong>Category</strong>.</p>
+            <button id="sampleButton" type="button">Load Sample Statement</button>
+        </section>
+
+        <section class="insights-card">
+            <h2>Spending Insights</h2>
+            <div id="summary"></div>
+            <div id="analysis"></div>
+        </section>
+
+        <section class="chart-card">
+            <h2>Spending By Category</h2>
+            <canvas id="categoryChart" aria-label="Spending by category chart"></canvas>
+        </section>
+
+        <section class="high-spend-card">
+            <h2>High Expenditure Areas</h2>
+            <div id="highSpend"></div>
+        </section>
+    </div>
+
+    <script src="app.js"></script>
+</body>
+
+</html>
